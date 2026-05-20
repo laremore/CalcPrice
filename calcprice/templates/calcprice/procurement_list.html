@@ -1,0 +1,66 @@
+<!-- calcprice/templates/calcprice/procurement_list.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">📦 Закупка контейнеров (себестоимость)</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'procurement_add' %}" class="btn btn-sm btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить закупку
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Маршрут</th>
+                        <th>Тип конт.</th>
+                        <th>Цена покупки</th>
+                        <th>Доставка пустого</th>
+                        <th>Себестоимость</th>
+                        <th>Сезон</th>
+                        <th>Действует</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in procurements %}
+                    <tr>
+                        <td>{{ p.id }}</td>
+                        <td>{{ p.route }}</td>
+                        <td><span class="badge bg-info">{{ p.container_type }}'</span></td>
+                        <td class="text-end">{{ p.purchase_price|floatformat:2 }} ₽</td>
+                        <td class="text-end">{{ p.delivery_cost|floatformat:2 }} ₽</td>
+                        <td class="text-end"><strong>{{ p.purchase_price|add:p.delivery_cost|floatformat:2 }} ₽</strong></td>
+                        <td><span class="badge bg-secondary">{{ p.season }}</span></td>
+                        <td>{{ p.valid_from|date:"d.m.Y" }}<br>→ {{ p.valid_to|date:"d.m.Y" }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProcurement({{ p.id }})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">Нет данных о закупках</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteProcurement(id) {
+    if (confirm('Удалить запись о закупке?')) {
+        alert('Функция удаления будет добавлена');
+    }
+}
+</script>
+{% endblock %}

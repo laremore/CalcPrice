@@ -1,0 +1,441 @@
+<!-- calcprice/templates/calcprice/calculator.html -->
+{% extends 'calcprice/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">🧮 Калькулятор стоимости</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Параметры расчета</h5>
+            </div>
+            <div class="card-body">
+                <form id="calculationForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Режим расчета *</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="calculation_type" id="rental" value="rental" autocomplete="off" checked>
+                            <label class="btn btn-outline-primary" for="rental">
+                                <i class="bi bi-building"></i> Аренда (наша БД)
+                            </label>
+                            
+                            <input type="radio" class="btn-check" name="calculation_type" id="delivery" value="delivery" autocomplete="off">
+                            <label class="btn btn-outline-success" for="delivery">
+                                <i class="bi bi-truck"></i> Доставка (перевозчики)
+                            </label>
+                        </div>
+                        <div class="form-text" id="modeDescription">
+                            Аренда: используем ставки из Google Sheets
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="from_country" class="form-label">Страна отправления *</label>
+                            <select class="form-select" id="from_country" name="from_country" required>
+                                <option value="">Выберите страну...</option>
+                                {% for country in countries %}
+                                    <option value="{{ country.id }}" data-currency="{{ country.currency_symbol }}">
+                                        {{ country.name }} ({{ country.currency_symbol }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="from_city" class="form-label">Город отправления *</label>
+                            <select class="form-select" id="from_city" name="from_city" required disabled>
+                                <option value="">Сначала выберите страну</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="to_country" class="form-label">Страна назначения *</label>
+                            <select class="form-select" id="to_country" name="to_country" required>
+                                <option value="">Выберите страну...</option>
+                                {% for country in countries %}
+                                    <option value="{{ country.id }}" data-currency="{{ country.currency_symbol }}">
+                                        {{ country.name }} ({{ country.currency_symbol }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="to_city" class="form-label">Город назначения *</label>
+                            <select class="form-select" id="to_city" name="to_city" required disabled>
+                                <option value="">Сначала выберите страну</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="container_type" class="form-label">Тип контейнера *</label>
+                            <select class="form-select" id="container_type" name="container_type" required>
+                                <option value="">Выберите тип...</option>
+                                <option value="20">20 футов</option>
+                                <option value="40">40 футов</option>
+                                <option value="40HC">40 футов High Cube</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="container_count" class="form-label">Количество контейнеров</label>
+                            <input type="number" class="form-control" id="container_count" name="container_count" value="1" min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="season_id" class="form-label">Сезон</label>
+                            <select class="form-select" id="season_id" name="season_id">
+                                <option value="">Текущий сезон</option>
+                                {% for season in seasons %}
+                                    <option value="{{ season.id }}">{{ season.name }} (x{{ season.coefficient }})</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Влияет на финальную стоимость аренды</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="markup_percent" class="form-label">Надбавка для клиента (%)</label>
+                            <input type="number" class="form-control" id="markup_percent" name="markup_percent" value="30" min="0" max="300" step="5">
+                            <div class="form-text">Для расчета цены для клиента</div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info" id="routeStatus">
+                        <i class="bi bi-info-circle"></i> Выберите маршрут для расчета
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary btn-lg w-100" onclick="calculatePrice()">
+                        <i class="bi bi-calculator"></i> Рассчитать стоимость
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">💰 Результат расчета</h5>
+            </div>
+            <div class="card-body" id="resultContainer">
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-arrow-left-circle fs-1"></i>
+                    <p class="mt-2">Заполните форму и нажмите "Рассчитать стоимость"</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <button class="btn btn-outline-secondary w-100" onclick="syncGoogleSheets()">
+                    <i class="bi bi-cloud-sync"></i> Синхронизировать с Google Sheets
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+async function loadCities(countryId, targetSelectId) {
+    const select = document.getElementById(targetSelectId);
+    
+    if (!countryId) {
+        select.innerHTML = '<option value="">Сначала выберите страну</option>';
+        select.disabled = true;
+        return;
+    }
+    
+    select.innerHTML = '<option value="">Загрузка городов...</option>';
+    select.disabled = true;
+    
+    try {
+        const response = await fetch(`/api/cities-by-country/${countryId}/`);
+        const cities = await response.json();
+        
+        if (cities.length === 0) {
+            select.innerHTML = '<option value="">Нет городов в этой стране</option>';
+        } else {
+            select.innerHTML = '<option value="">Выберите город...</option>';
+            cities.forEach(city => {
+                select.innerHTML += `<option value="${city.id}">${city.name}</option>`;
+            });
+            select.disabled = false;
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки городов:', error);
+        select.innerHTML = '<option value="">Ошибка загрузки</option>';
+    }
+}
+
+document.getElementById('from_country').addEventListener('change', function() {
+    loadCities(this.value, 'from_city');
+    document.getElementById('to_city').innerHTML = '<option value="">Сначала выберите страну</option>';
+    document.getElementById('to_city').disabled = true;
+});
+
+document.getElementById('to_country').addEventListener('change', function() {
+    loadCities(this.value, 'to_city');
+});
+
+document.querySelectorAll('input[name="calculation_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const desc = document.getElementById('modeDescription');
+        if (this.value === 'rental') {
+            desc.innerHTML = '🏢 Аренда: используем наши ставки из Google Sheets (с учетом сезонности и субсидий)';
+        } else {
+            desc.innerHTML = '🚚 Доставка: используем ставки перевозчиков + наша надбавка';
+        }
+    });
+});
+
+function formatNumber(value, currency = '₽') {
+    if (value === undefined || value === null || isNaN(value)) {
+        return `0 ${currency}`;
+    }
+    return `${value.toLocaleString('ru-RU')} ${currency}`;
+}
+
+async function calculatePrice() {
+    const fromCity = document.getElementById('from_city').value;
+    const toCity = document.getElementById('to_city').value;
+    const containerType = document.getElementById('container_type').value;
+    const containerCount = document.getElementById('container_count').value;
+    const calculationType = document.querySelector('input[name="calculation_type"]:checked').value;
+    const seasonId = document.getElementById('season_id').value;
+    const markupPercent = document.getElementById('markup_percent').value;
+    
+    if (!fromCity) {
+        alert('Выберите город отправления!');
+        return;
+    }
+    if (!toCity) {
+        alert('Выберите город назначения!');
+        return;
+    }
+    if (!containerType) {
+        alert('Выберите тип контейнера!');
+        return;
+    }
+    
+    document.getElementById('resultContainer').innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Расчет...</p>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch('/api/calculate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                from_city: parseInt(fromCity),
+                to_city: parseInt(toCity),
+                container_type: containerType,
+                container_count: parseInt(containerCount),
+                calculation_type: calculationType,
+                season_id: seasonId ? parseInt(seasonId) : null,
+                markup_percent: parseFloat(markupPercent)
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            const currency = data.currency_symbol || '₽';
+            const breakdown = data.breakdown || {};
+            const containerCountNum = data.container_count || 1;
+            
+            // Безопасное получение значений
+            const costPricePerContainer = breakdown.cost_price_per_container || 0;
+            const priceForClient = data.price_for_client || breakdown.price_for_client || 0;
+            const profit = data.profit || 0;
+            const profitPercent = data.profit_percent || 0;
+            
+            let html = `
+                <div class="mb-3">
+                    <span class="badge ${calculationType === 'rental' ? 'bg-primary' : 'bg-success'} fs-6">
+                        ${calculationType === 'rental' ? '🏢 АРЕНДА' : '🚚 ДОСТАВКА'}
+                    </span>
+                    <span class="badge bg-secondary ms-2">Маршрут: ${data.route || '—'}</span>
+                    ${data.season_coefficient && data.season_coefficient !== 1 ? `<span class="badge bg-warning ms-2">Сезон: x${data.season_coefficient}</span>` : ''}
+                </div>
+                
+                <table class="table table-sm">
+                    <tr class="table-light">
+                        <td><strong>Себестоимость (за контейнер):</strong></td>
+                        <td class="text-end"><strong>${formatNumber(costPricePerContainer, currency)}</strong></td>
+                    </tr>
+            `;
+            
+            if (calculationType === 'rental') {
+                const baseRate = breakdown.base_rate || 0;
+                const subsidyAmount = breakdown.subsidy_amount || 0;
+                const effectiveRate = breakdown.effective_rate || 0;
+                const seasonAdjustedRate = breakdown.season_adjusted_rate || effectiveRate;
+                
+                html += `
+                    <tr>
+                        <td>Базовая ставка аренды:</td>
+                        <td class="text-end">${formatNumber(baseRate, currency)}</td>
+                    </tr>
+                    <tr>
+                        <td>Субсидия:</td>
+                        <td class="text-end ${subsidyAmount < 0 ? 'text-success' : 'text-danger'}">
+                            ${subsidyAmount > 0 ? '+' : ''}${formatNumber(subsidyAmount, currency)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Эффективная ставка:</td>
+                        <td class="text-end">${formatNumber(effectiveRate, currency)}</td>
+                    </tr>
+                `;
+                if (data.season_coefficient && data.season_coefficient !== 1) {
+                    html += `
+                        <tr>
+                            <td>С учетом сезонности (x${data.season_coefficient}):</td>
+                            <td class="text-end">${formatNumber(seasonAdjustedRate, currency)}</td>
+                        </tr>
+                    `;
+                }
+            } else {
+                const carrierName = breakdown.carrier_name || 'Неизвестный перевозчик';
+                const carrierPrice = breakdown.carrier_price || 0;
+                const markupPercentVal = breakdown.markup_percent || 0;
+                
+                html += `
+                    <tr>
+                        <td>Перевозчик:</td>
+                        <td class="text-end"><strong>${escapeHtml(carrierName)}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Ставка перевозчика:</td>
+                        <td class="text-end">${formatNumber(carrierPrice, currency)}</td>
+                    </tr>
+                    <tr>
+                        <td>Надбавка компании:</td>
+                        <td class="text-end">${markupPercentVal}%</td>
+                    </tr>
+                `;
+            }
+            
+            html += `
+                    <tr class="border-top">
+                        <td><strong>Цена для клиента (за ${containerCountNum} конт.):</strong></td>
+                        <td class="text-end"><strong class="text-primary fs-5">${formatNumber(priceForClient, currency)}</strong></td>
+                    </tr>
+                    <tr class="table-success">
+                        <td><strong>💰 Прибыль компании:</strong></td>
+                        <td class="text-end"><strong class="text-success">${formatNumber(profit, currency)}</strong></td>
+                    </tr>
+                    <tr class="table-info">
+                        <td><strong>📊 Рентабельность:</strong></td>
+                        <td class="text-end"><strong>${profitPercent.toFixed(1)}%</strong></td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-secondary mt-3">
+                    <small>
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Расшифровка:</strong><br>
+                        • Себестоимость = закупка контейнера + доставка пустого контейнера<br>
+                        ${calculationType === 'rental' ? '• Аренда: цена = (базовая ставка + субсидия) × сезонность' : '• Доставка: цена = ставка перевозчика + надбавка компании'}<br>
+                        • Прибыль = цена для клиента - себестоимость
+                    </small>
+                </div>
+            `;
+            
+            if (data.subsidy_note) {
+                html += `<div class="alert alert-success mt-2"><i class="bi bi-gift"></i> ${escapeHtml(data.subsidy_note)}</div>`;
+            }
+            
+            document.getElementById('resultContainer').innerHTML = html;
+        } else {
+            document.getElementById('resultContainer').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    <strong>Ошибка:</strong> ${escapeHtml(data.error || 'Неизвестная ошибка')}
+                </div>
+                <div class="alert alert-info mt-2">
+                    <small>💡 Возможные решения:<br>
+                    - Проверьте, что маршрут создан в разделе "Маршруты"<br>
+                    - Для аренды: синхронизируйте Google Sheets или добавьте ставку вручную<br>
+                    - Для доставки: добавьте ставку перевозчика</small>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+        document.getElementById('resultContainer').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> 
+                Ошибка соединения: ${escapeHtml(error.message)}
+            </div>
+        `;
+    }
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function syncGoogleSheets() {
+    if (!confirm('Синхронизировать арендные ставки с Google Sheets? Это может занять несколько секунд.')) {
+        return;
+    }
+    
+    const syncBtn = document.querySelector('.btn-outline-secondary');
+    const originalText = syncBtn.innerHTML;
+    syncBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Синхронизация...';
+    syncBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/sync-google-json/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Ошибка: ' + (data.error || 'Неизвестная ошибка'));
+        }
+    } catch (error) {
+        console.error('Ошибка синхронизации:', error);
+        alert('Ошибка соединения: ' + error.message);
+    } finally {
+        syncBtn.innerHTML = originalText;
+        syncBtn.disabled = false;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const fromCountry = document.getElementById('from_country').value;
+    const toCountry = document.getElementById('to_country').value;
+    if (fromCountry) loadCities(fromCountry, 'from_city');
+    if (toCountry) loadCities(toCountry, 'to_city');
+});
+</script>
+{% endblock %}

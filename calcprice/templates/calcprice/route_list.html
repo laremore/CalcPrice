@@ -1,0 +1,65 @@
+<!-- calcprice/templates/calcprice/route_list.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">🗺️ Маршруты перевозок</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'route_add' %}" class="btn btn-sm btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить маршрут
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Отправление</th>
+                        <th>Назначение</th>
+                        <th>Расстояние (км)</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in routes %}
+                    <tr>
+                        <td>{{ route.id }}</td>
+                        <td>
+                            <strong>{{ route.from_city }}</strong><br>
+                            <small class="text-muted">{{ route.from_country }}</small>
+                        </td>
+                        <td>
+                            <strong>{{ route.to_city }}</strong><br>
+                            <small class="text-muted">{{ route.to_country }}</small>
+                        </td>
+                        <td>{{ route.distance|default:"—" }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="deleteRoute({{ route.id }})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Нет маршрутов</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteRoute(routeId) {
+    if (confirm('Удалить маршрут? Это может повлиять на связанные ставки.')) {
+        
+        alert('Функция удаления будет добавлена');
+    }
+}
+</script>
+{% endblock %}

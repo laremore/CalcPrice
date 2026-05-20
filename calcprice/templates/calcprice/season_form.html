@@ -1,0 +1,92 @@
+<!-- calcprice/templates/calcprice/season_form.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'season_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Название сезона *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{% if action == 'edit' %}{{ season.name }}{% endif %}" required>
+                        <div class="form-text">Например: Высокий сезон, Низкий сезон</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="coefficient" class="form-label">Коэффициент *</label>
+                        <input type="number" class="form-control" id="coefficient" name="coefficient" 
+                               value="{% if action == 'edit' %}{{ season.coefficient }}{% else %}1.00{% endif %}" 
+                               step="0.01" min="0.01" required>
+                        <div class="form-text">
+                            >1 - повышает цену, &lt;1 - снижает цену, =1 - без изменений
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="start_month" class="form-label">Начало (месяц) *</label>
+                            <select class="form-select" id="start_month" name="start_month" required>
+                                {% for m in 1..12 %}
+                                <option value="{{ m }}" {% if action == 'edit' and season.start_month == m %}selected{% endif %}>
+                                    {{ m }} - 
+                                    {% if m == 1 %}Январь{% elif m == 2 %}Февраль{% elif m == 3 %}Март{% elif m == 4 %}Апрель
+                                    {% elif m == 5 %}Май{% elif m == 6 %}Июнь{% elif m == 7 %}Июль{% elif m == 8 %}Август
+                                    {% elif m == 9 %}Сентябрь{% elif m == 10 %}Октябрь{% elif m == 11 %}Ноябрь{% else %}Декабрь{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_month" class="form-label">Конец (месяц) *</label>
+                            <select class="form-select" id="end_month" name="end_month" required>
+                                {% for m in 1..12 %}
+                                <option value="{{ m }}" {% if action == 'edit' and season.end_month == m %}selected{% endif %}>
+                                    {{ m }} - 
+                                    {% if m == 1 %}Январь{% elif m == 2 %}Февраль{% elif m == 3 %}Март{% elif m == 4 %}Апрель
+                                    {% elif m == 5 %}Май{% elif m == 6 %}Июнь{% elif m == 7 %}Июль{% elif m == 8 %}Август
+                                    {% elif m == 9 %}Сентябрь{% elif m == 10 %}Октябрь{% elif m == 11 %}Ноябрь{% else %}Декабрь{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Пример:</strong> Высокий сезон (сентябрь-декабрь) с коэффициентом 1.3 увеличит стоимость на 30%
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('start_month').addEventListener('change', function() {
+    const start = parseInt(this.value);
+    const end = parseInt(document.getElementById('end_month').value);
+    if (start > end) {
+        alert('Месяц начала не может быть больше месяца окончания');
+    }
+});
+</script>
+{% endblock %}

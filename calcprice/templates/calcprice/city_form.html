@@ -1,0 +1,77 @@
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'city_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="city_name" class="form-label">Название города *</label>
+                        <input type="text" class="form-control" id="city_name" name="city_name" 
+                               value="{% if action == 'edit' %}{{ city.name }}{% endif %}" 
+                               required>
+                        <div class="form-text">Введите название города</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="country_id" class="form-label">Страна *</label>
+                        <select class="form-select" id="country_id" name="country_id" required>
+                            <option value="">Выберите страну...</option>
+                            {% for country in countries %}
+                            <option value="{{ country.id }}" 
+                                {% if action == 'edit' and city.country_id == country.id %}selected{% endif %}>
+                                {{ country.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Выберите страну, в которой находится город</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if action == 'add' %}
+                                <i class="bi bi-plus-circle"></i> Добавить город
+                            {% else %}
+                                <i class="bi bi-check-circle"></i> Сохранить изменения
+                            {% endif %}
+                        </button>
+                        <a href="{% url 'city_list' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="alert alert-light border mt-3">
+            <h6><i class="bi bi-lightbulb"></i> Подсказка:</h6>
+            <p class="small mb-0">
+                * - обязательные поля<br>
+                Название города должно быть уникальным в рамках выбранной страны
+            </p>
+        </div>
+        
+        {% if action == 'edit' %}
+        <div class="card mt-3 border-warning">
+            <div class="card-body">
+                <h6><i class="bi bi-exclamation-triangle"></i> Внимание:</h6>
+                <p class="small mb-0">
+                    При изменении страны города проверьте, не используется ли этот город 
+                    в существующих доставках. Возможно, потребуется обновить маршруты доставок.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

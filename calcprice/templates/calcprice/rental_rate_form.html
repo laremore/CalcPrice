@@ -1,0 +1,103 @@
+<!-- calcprice/templates/calcprice/rental_rate_form.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'rental_rate_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="route_id" class="form-label">Маршрут *</label>
+                        <select class="form-select" id="route_id" name="route_id" required>
+                            <option value="">Выберите маршрут...</option>
+                            {% for route in routes %}
+                            <option value="{{ route.id }}">{{ route.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="container_type" class="form-label">Тип контейнера *</label>
+                        <select class="form-select" id="container_type" name="container_type" required>
+                            <option value="20">20 футов</option>
+                            <option value="40">40 футов</option>
+                            <option value="40HC">40 футов High Cube</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="base_rate" class="form-label">Базовая ставка (₽) *</label>
+                            <input type="number" class="form-control" id="base_rate" name="base_rate" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="subsidy_amount" class="form-label">Субсидия (₽)</label>
+                            <input type="number" class="form-control" id="subsidy_amount" name="subsidy_amount" step="0.01" value="0">
+                            <div class="form-text">Отрицательное значение = нам платят</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="season_id" class="form-label">Сезон</label>
+                        <select class="form-select" id="season_id" name="season_id">
+                            <option value="">Не указан</option>
+                            {% for season in seasons %}
+                            <option value="{{ season.id }}">{{ season.name }} (x{{ season.coefficient }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="valid_from" class="form-label">Действует с *</label>
+                            <input type="date" class="form-control" id="valid_from" name="valid_from" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="valid_to" class="form-label">Действует до *</label>
+                            <input type="date" class="form-control" id="valid_to" name="valid_to" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Примечания</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <small>
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Внимание: Данные из Google Sheets будут иметь приоритет при синхронизации
+                        </small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('valid_from').value = today;
+const nextYear = new Date();
+nextYear.setFullYear(nextYear.getFullYear() + 1);
+document.getElementById('valid_to').value = nextYear.toISOString().split('T')[0];
+</script>
+{% endblock %}

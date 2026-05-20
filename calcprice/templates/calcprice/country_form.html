@@ -1,0 +1,67 @@
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'country_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="country_name" class="form-label">Название страны *</label>
+                        <input type="text" class="form-control" id="country_name" name="country_name" 
+                               value="{% if action == 'edit' %}{{ country.name }}{% endif %}" 
+                               required>
+                        <div class="form-text">Введите полное название страны</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="currency_code" class="form-label">Код валюты</label>
+                        <input type="text" class="form-control" id="currency_code" name="currency_code" 
+                               value="{% if action == 'edit' %}{{ country.currency_code }}{% else %}RUB{% endif %}"
+                               maxlength="3">
+                        <div class="form-text">Например: RUB, USD, CNY, EUR</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="currency_symbol" class="form-label">Символ валюты</label>
+                        <input type="text" class="form-control" id="currency_symbol" name="currency_symbol" 
+                               value="{% if action == 'edit' %}{{ country.currency_symbol }}{% else %}₽{% endif %}"
+                               maxlength="5">
+                        <div class="form-text">Например: ₽, $, €, ¥</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if action == 'add' %}
+                                <i class="bi bi-plus-circle"></i> Добавить страну
+                            {% else %}
+                                <i class="bi bi-check-circle"></i> Сохранить изменения
+                            {% endif %}
+                        </button>
+                        <a href="{% url 'country_list' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="alert alert-light border mt-3">
+            <h6><i class="bi bi-lightbulb"></i> Подсказка:</h6>
+            <p class="small mb-0">
+                * - обязательные поля<br>
+                Название страны должно быть уникальным
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

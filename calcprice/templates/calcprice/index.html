@@ -1,0 +1,75 @@
+<!-- calcprice/templates/calcprice/index.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Калькулятор цен для логистики</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Добро пожаловать в систему расчета цен!</h5>
+                <p class="card-text">
+                    Система позволяет рассчитывать стоимость логистических услуг 
+                    на основе данных из базы данных компании.
+                </p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>🏢 Режим "Аренда"</h6>
+                                <ul class="mb-0 small">
+                                    <li>Используем наши ставки из Google Sheets</li>
+                                    <li>Учет сезонных коэффициентов</li>
+                                    <li>Автоматический расчет субсидий</li>
+                                    <li>Определение валюты по стране</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>🚚 Режим "Доставка"</h6>
+                                <ul class="mb-0 small">
+                                    <li>Ставки от реальных перевозчиков</li>
+                                    <li>Надбавка компании (настраивается)</li>
+                                    <li>Автоматический выбор лучшей цены</li>
+                                    <li>Расчет себестоимости доставки</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-cloud-sync"></i> 
+                    <strong>Google Sheets интеграция:</strong> Арендные ставки синхронизируются с Google таблицей
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">📈 Быстрый старт</h6>
+            </div>
+            <div class="card-body">
+                <ol class="small">
+                    <li>Перейдите в <strong>Калькулятор</strong></li>
+                    <li>Выберите режим (Аренда / Доставка)</li>
+                    <li>Укажите маршрут и тип контейнера</li>
+                    <li>Нажмите "Рассчитать стоимость"</li>
+                </ol>
+                <a href="{% url 'calculator' %}" class="btn btn-primary btn-sm w-100">
+                    Перейти к расчету →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

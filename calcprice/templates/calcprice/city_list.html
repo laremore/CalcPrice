@@ -1,0 +1,104 @@
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">🏙️ Управление городами</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'city_add' %}" class="btn btn-sm btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить город
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h6 class="card-title">Фильтр по стране</h6>
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <select class="form-select" name="country_id">
+                    <option value="">Все страны</option>
+                    {% for country in countries %}
+                    <option value="{{ country.id }}" {% if request.GET.country_id == country.id|stringformat:"i" %}selected{% endif %}>
+                        {{ country.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Применить</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'city_list' %}" class="btn btn-outline-secondary w-100">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название города</th>
+                        <th>Страна</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for city in cities %}
+                    <tr>
+                        <td>{{ city.id }}</td>
+                        <td>{{ city.name }}</td>
+                        <td>{{ city.country_name }}</td>
+                        <td class="action-buttons">
+                            <a href="{% url 'city_edit' city.id %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i> Изменить
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger" 
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal{{ city.id }}">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                            
+                            <!-- Модальное окно подтверждения удаления -->
+                            <div class="modal fade" id="deleteModal{{ city.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Подтверждение удаления</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Вы уверены, что хотите удалить город "{{ city.name }}" ({{ city.country_name }})?
+                                            <div class="alert alert-warning mt-2">
+                                                <i class="bi bi-exclamation-triangle"></i> Если город используется в доставках, удаление будет невозможно.
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                            <form method="post" action="{% url 'city_delete' city.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">Удалить</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Нет городов</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle"></i> Всего городов: {{ cities|length }}
+        </div>
+    </div>
+</div>
+{% endblock %}

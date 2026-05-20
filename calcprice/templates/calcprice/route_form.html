@@ -1,0 +1,57 @@
+<!-- calcprice/templates/calcprice/route_form.html -->
+{% extends 'calcprice/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Добавление маршрута</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'route_list' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="from_city_id" class="form-label">Город отправления *</label>
+                        <select class="form-select" id="from_city_id" name="from_city_id" required>
+                            <option value="">Выберите город...</option>
+                            {% for city in cities %}
+                            <option value="{{ city.id }}">{{ city.name }} ({{ city.country }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="to_city_id" class="form-label">Город назначения *</label>
+                        <select class="form-select" id="to_city_id" name="to_city_id" required>
+                            <option value="">Выберите город...</option>
+                            {% for city in cities %}
+                            <option value="{{ city.id }}">{{ city.name }} ({{ city.country }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="distance_km" class="form-label">Расстояние (км)</label>
+                        <input type="number" class="form-control" id="distance_km" name="distance_km" step="1">
+                        <div class="form-text">Опционально, для информации</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить маршрут
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
